@@ -5,6 +5,7 @@
 
 import http from '@/lib/api/http';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
+import { apiUrl } from '@/lib/api/url';
 import { tokenStorage } from '@/lib/storage/tokens';
 import { AuthResponseDTO, ProfileDTO } from '@/lib/types/backend';
 import { User } from '@/lib/types/frontend';
@@ -30,13 +31,28 @@ export const authService = {
    */
   async login(credentials: LoginCredentials): Promise<User> {
     try {
-      // Appel API de connexion
-      const response = await http.post<AuthResponseDTO>(API_ENDPOINTS.AUTH.LOGIN, {
-        username: credentials.username, // ⚠️ Utiliser "username"
-        password: credentials.password,
+      // Appel API de connexion via fetch
+      const response = await fetch("https://confused-farah-malieats-e30e6967.koyeb.app/connexion", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: credentials.username, // ⚠️ Utiliser "username"
+          password: credentials.password,
+        }),
       });
+      console.log(response);
+      
 
-      const { access_token, refresh_token } = response.data;
+      if (!response.ok) {
+        throw new Error('Erreur de connexion');
+      }
+
+      const data = await response.json();
+      console.log("response", response);
+      
+      const { access_token, refresh_token } = data;
 
       // Stocker les tokens
       tokenStorage.setTokens(access_token, refresh_token);
